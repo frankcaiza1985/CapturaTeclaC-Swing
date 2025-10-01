@@ -1,0 +1,78 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class CapturaTeclaC extends JFrame {
+
+    private JList<String> lista;
+    private JButton boton;
+
+    public CapturaTeclaC() {
+        setTitle("Ejemplo Captura Tecla C");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(400, 300);
+        setLocationRelativeTo(null); // Centrar ventana
+
+        // Crear lista con algunos elementos
+        String[] elementos = {"Elemento 1", "Elemento 2", "Elemento 3", "Elemento 4"};
+        lista = new JList<>(elementos);
+        lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scroll = new JScrollPane(lista);
+
+        // Crear botón
+        boton = new JButton("Botón de prueba");
+
+        // Panel principal
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(boton, BorderLayout.SOUTH);
+
+        add(panel);
+
+        // ----------------------------
+        // Opción 1: Usar KeyListener
+        // ----------------------------
+        lista.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyChar() == 'c' || e.getKeyChar() == 'C') {
+                    int index = lista.getSelectedIndex();
+                    if (index != -1) {
+                        System.out.println("Tecla C detectada. Elemento seleccionado: " 
+                                            + lista.getSelectedValue());
+                    } else {
+                        System.out.println("Tecla C detectada, pero no hay elemento seleccionado.");
+                    }
+                }
+            }
+        });
+
+        // ----------------------------
+        // Opción 2: Usar Key Bindings (más moderno)
+        // ----------------------------
+        InputMap inputMap = lista.getInputMap(JComponent.WHEN_FOCUSED);
+        ActionMap actionMap = lista.getActionMap();
+
+        inputMap.put(KeyStroke.getKeyStroke('C'), "accionC");
+        inputMap.put(KeyStroke.getKeyStroke('c'), "accionC");
+
+        actionMap.put("accionC", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int index = lista.getSelectedIndex();
+                if (index != -1) {
+                    JOptionPane.showMessageDialog(null, 
+                        "Capturaste la tecla C sobre el elemento: " + lista.getSelectedValue());
+                } else {
+                    JOptionPane.showMessageDialog(null, "Capturaste la tecla C pero no hay selección.");
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new CapturaTeclaC().setVisible(true);
+        });
+    }
+}
